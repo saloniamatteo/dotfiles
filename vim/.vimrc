@@ -1,505 +1,334 @@
-" To open a fold, press "zo"
-" To close a fold, press "zc"
-" To toggle a fold, press "za"
-" To open all folds, press "zR"
-" To close all folds, press "zM"
-" ----------------------------- "
+" init.vim: Neovim configuration
+"
+" Folds:   zo open · zc close · za toggle · zR open all · zM close all
+" Plugins: :PlugInstall · :PlugUpdate · :PlugUpgrade (updates vim-plug itself)
+"          vim-plug: https://github.com/junegunn/vim-plug
+" ----------------------------------------------------------------------------
 
-" Visual Options {{{
-" Tabs {{{
-set tabstop=4			" number of visual spaces to show in a tab
-set shiftwidth=4		" number of spaces to insert when TAB key is pressed
-set softtabstop=0		" number of spaces in a tab when editing
-set noexpandtab			" do not insert spaces when the TAB key is pressed
+" Plugins {{{
+call plug#begin('~/.vim/plugged')
+
+" Shared dependencies {{{
+Plug 'nvim-lua/plenary.nvim'                " used by neo-tree, todo-comments, hardtime
+Plug 'MunifTanjim/nui.nvim'                 " used by neo-tree, hardtime
+" }}}
+
+" Colors & status line {{{
+Plug 'folke/tokyonight.nvim'                " colorscheme, also provides the lightline theme
+Plug 'itchyny/lightline.vim'                " status line and tab line
+Plug 'ryanoasis/vim-devicons'               " file-type icons in the tab line
+" }}}
+
+" Syntax & editing {{{
+" Parsers are listed in the Treesitter settings below; update them with :TSUpdate
+Plug 'nvim-treesitter/nvim-treesitter', {'branch': 'main', 'do': ':TSUpdate'}
+Plug 'dense-analysis/ale'                   " asynchronous linting and fixing
+Plug 'andymass/vim-matchup'                 " better % matching
+Plug 'windwp/nvim-autopairs'                " auto-close brackets and quotes
+"Plug 'windwp/nvim-ts-autotag'               " auto-close HTML tags
+" }}}
+
+" Navigation {{{
+Plug 'nvim-neo-tree/neo-tree.nvim'          " file tree
+Plug 'mluders/comfy-line-numbers.nvim'      " relative numbers that are easier to type
 " }}}
 
 " UI {{{
-set cul					" highlight the current line (cul = cursorline)
-set encoding=UTF-8		" set encoding to UTF-8
-set foldenable			" enable folding
-set foldlevelstart=10	" open most folds by defaults
-"set go=a				" formatoptions
-set laststatus=2		" enable top status bar
-set lazyredraw			" redraw only when needed
-set linebreak			" break long lines properly
-set mouse=a				" enable mouse
-set noshowmode			" don't show the current mode
-set number				" show numbers at the left side of the terminal
-set relativenumber		" numbers on the left side are relative to the cursor position
-set ruler				" show cursor position in status line
-set showmatch			" show matching opening/closing brackets
-set showtabline=2		" show the top status bar
-set splitbelow			" open new vertical split bottom
-set splitright			" open new horizontal splits right
-set title titlestring=	" set terminal title to filename
-set ttyfast				" use fast terminal
-set wrap				" wrap long lines onto the next line in the display
-syntax on				" enable syntax highlighting
+Plug 'mhinz/vim-startify'                   " start screen
+Plug 'lewis6991/gitsigns.nvim'              " git changes in the sign column
+Plug 'lukas-reineke/indent-blankline.nvim'  " indent guides
+Plug 'TheGLander/indent-rainbowline.nvim'   " rainbow colors for the indent guides
+Plug 'folke/todo-comments.nvim'             " highlight TODO, FIX, NOTE, HACK, WARN, PERF, TEST
+Plug 'folke/which-key.nvim'                 " popup listing possible key combinations
+Plug 'chentoast/marks.nvim'                 " show marks in the sign column
+Plug 'yochem/jumpsigns.nvim'                " show H/M/L jump targets in the sign column
+Plug 'sphamba/smear-cursor.nvim'            " animated cursor
 " }}}
 
-" Search {{{
-set hlsearch			" highlight search results
-set ignorecase			" case insensitive search
-set incsearch			" search as characters are entered
-set smartcase			" smart case matching
+" Tools {{{
+Plug 'm4xshen/hardtime.nvim'                " break bad movement habits
+Plug 'vimwiki/vimwiki'                      " personal wiki
+Plug 'Kicamon/markdown-table-mode.nvim'     " markdown table formatting
+Plug 'akinsho/git-conflict.nvim'            " resolve git conflicts
 " }}}
 
-" Indentation {{{
-set autoindent			" copy the previous line's indentation level
-set cindent				" advanced automatic identation for C & C++
-set smartindent			" automatically indent new lines properly
-" }}}
-
-" Spell-checking {{{
-"set spell				" enable spell-checking
-set spelllang=en_us		" set spell-checking language to en_US
-" }}}
-
-" Syntax highlighting {{{
-set complete+=kspell	" use the spell-checker as completion source
-set wildmenu			" show menu auto-completion options
-set wildmode=longest,list,full
-" }}}
-" }}}
-
-" OmniCompletion {{{
-" enable OmniCompletion
-filetype plugin indent on
-set omnifunc=syntaxcomplete#Complete
-set tags=../tags,tags
-set path+=.,../,include/,/usr/include/
-
-" configure menu behavior
-set completeopt=longest,menuone,preview
-inoremap <expr> <CR> pumvisible() ? "\<C-y>" : "\<C-g>u\<CR>"
-inoremap <expr> <C-n> pumvisible() ? "\<C-n>" :
-			\ '<C-n><C-r>=pumvisible() ? "\<lt>Down>" : ""<CR>'
-inoremap <expr> <M-,> pumvisible() ? '<C-n>' :
-			\ '<C-x><C-o><C-n><C-p><C-r>=pumvisible() ? "\<lt>Down>" : ""<CR>'
-
-" Use CTRL+Space for omni-completion
-inoremap <expr> <C-Space> pumvisible() \|\| &omnifunc == '' ?
-			\ "\<lt>C-n>" :
-			\ "\<lt>C-x>\<lt>C-o><c-r>=pumvisible() ?" .
-			\ "\"\\<lt>c-n>\\<lt>c-p>\\<lt>c-n>\" :" .
-			\ "\" \\<lt>bs>\\<lt>C-n>\"\<CR>"
-imap <C-@> <C-Space>
-
-" Popum menu Highlight Group
-highlight Pmenu ctermbg=13 guibg=LightGray
-highlight PmenuSel ctermbg=7 guibg=DarkBlue guifg=White
-highlight PmenuSbar ctermbg=7 guibg=DarkGray
-highlight PmenuThumb guibg=Black
-" }}}
-
-" Remaps {{{
-" NOTE: <CR> means line break/enter
-
-" Set spell check to <leader>o (\o; orthography)
-map <leader>o :setlocal spell!<CR>
-
-" Plugins {{{
-" Use "s" to navigate with EasyMotion
-"
-" Note:
-" B, E, W -> word: characters separated by whitespace
-" b, e, w -> word: characters separated by whitespace or punctuation
-"
-" Hint: use these motions:
-"	Quick move:
-"		s{w,W}  -> Go to the beginning of next word
-"		s{e,E}  -> Go to the end of next word
-"		s{b,B}  -> Go to the beginning of previous word
-"		sg{e,E} -> Go to the end of previous word
-"
-"	Search:
-"		sf{char} -> Go to next {char}
-"		sF{char} -> Go to previous {char}
-"		st{char} -> Go to next {char}, one space before
-"		sT{char} -> Go to previous {char}, one space after
-map s <Plug>(easymotion-prefix)
-
-" Use s + hjkl for better navigation
-map sh <Plug>(easymotion-linebackward)
-map sj <Plug>(easymotion-j)
-map sk <Plug>(easymotion-k)
-map sl <Plug>(easymotion-lineforward)
-
-" Toggle Neotree with \l
-map <leader>l :Neotree toggle<CR>
-" }}}
-
-" Clipboard {{{
-" NOTE: needs gvim or neovim for clipboard capabilities
-" Using CTRL+C, copy the text to global clipboard and active selection
-vnoremap <C-c> "*y :let @+=@*<CR>
-" Using CTRL+V, paste the text from global clipboard
-map <C-v> "+P
-" }}}
-
-" Navigation buttons {{{
-" use gj and gk to go up and down a line visually
-noremap j gj
-noremap k gk
-
-" Split tabs
-map <C-h> <C-w>h
-map <C-j> <C-w>j
-map <C-k> <C-w>k
-map <C-l> <C-w>l
-" }}}
-
-" Tabs {{{
-" Remap CTRL+T to open a new tab
-noremap <C-t> :tabnew<CR>
-" Remap CTRL+N to go to the next tab
-noremap <C-n> :tabn<CR>
-" Remap CTRL+P to go to the previous tab
-noremap <C-p> :tabp<CR>
-" Remap CTRL+X to close the current tab
-noremap <C-x> :tabclose<CR>
-" }}}
-
-" Cscope {{{
-" \fs: Find this C symbol
-nnoremap <leader>fs :call CscopeFind('s', expand('<cword>'))<CR>
-" \fg: Find definition
-nnoremap <leader>fg :call CscopeFind('g', expand('<cword>'))<CR>
-" \fd: Find functions called by this function
-nnoremap <leader>fd :call CscopeFind('d', expand('<cword>'))<CR>
-" \fc: Find functions that call this function
-nnoremap <leader>fc :call CscopeFind('c', expand('<cword>'))<CR>
-" \ft: Find this string
-nnoremap <leader>ft :call CscopeFind('t', expand('<cword>'))<CR>
-" \fe: Find this egrep pattern
-nnoremap <leader>fe :call CscopeFind('e', expand('<cword>'))<CR>
-" \ff: Find this file
-nnoremap <leader>ff :call CscopeFind('f', expand('<cword>'))<CR>
-" \fi: Find files that #include this file
-nnoremap <leader>fi :call CscopeFind('i', expand('<cword>'))<CR>
-" }}}
-
-" }}}
-
-" Plugins {{{
-" vim plug: https://github.com/junegunn/vim-plug
-" install packages by running :PlugInstall
-" update packages by running  :PlugUpdate
-" upgrade vim-plug by running :PlugUpgrade
-call plug#begin('~/.vim/plugged')
-
-" Color schemes {{{
-" Tokyonight (:colorscheme tokyonight-{,night,storm,day,moon)
-Plug 'folke/tokyonight.nvim'
-" }}}
-
-" Statusbar {{{
-Plug 'itchyny/lightline.vim'				" vim status bar
-Plug 'sainnhe/lightline_foobar.vim'			" lightline color schemes
-Plug 'delphinus/lightline-delphinus'		" lightline color scheme
-" }}}
-
-" Syntax {{{
-Plug 'andymass/vim-matchup'					" better matching via %
-Plug 'sheerun/vim-polyglot'					" better file syntax
-Plug 'w0rp/ale'								" asynchronous lint engine
-Plug 'windwp/nvim-ts-autotag'				" automatically close HTML tags
-Plug 'windwp/nvim-autopairs'				" auto pair & close brackets and quotes
-
-" Tree sitter integration & better syntax highlighting
-" Note: you also need to run :TSInstall <lang>,
-" where <lang> is the language you want.
-" I use the following:
-" bash, c, cpp, css, html, javascript, markdown, php, scss, vim
-" To update installed files, run :TSUpdate
-Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
-" }}}
-
-" Neotree {{{
-Plug 'nvim-lua/plenary.nvim' " neotree dependency (+ todo-comments.nvim)
-Plug 'MunifTanjim/nui.nvim' " neotree dependency
-Plug 'nvim-neo-tree/neo-tree.nvim'
-" }}}
-
-" Eye candy {{{
-Plug 'mhinz/vim-startify'					" show startup message
-Plug 'ryanoasis/vim-devicons'				" add icons to vim
-Plug 'lewis6991/gitsigns.nvim'				" git integration
-Plug 'lukas-reineke/indent-blankline.nvim'	" show indent guides
-Plug 'TheGLander/indent-rainbowline.nvim'	" show colored indents
-Plug 'folke/todo-comments.nvim'             " color INFO, FIX, WARN, PERF, TEST (+ PASSED, FAILED), HACK, TODO, NOTE keywords
-Plug 'folke/which-key.nvim'					" show key combo suggestions like emacs
-Plug 'chentoast/marks.nvim'					" show where you set your marks
-Plug 'yochem/jumpsigns.nvim'				" show H (highest), M (middle), L (lowest) instead of numbers
-Plug 'sphamba/smear-cursor.nvim'			" better cursor animations
-" }}}
-
-" Others {{{
-Plug 'easymotion/vim-easymotion'			" move quicker
-Plug 'm4xshen/hardtime.nvim'				" break bad movement habits
-Plug 'Kicamon/markdown-table-mode.nvim'		" easier markdown table editing
-Plug 'vimwiki/vimwiki'						" personal wiki
-Plug 'akinsho/git-conflict.nvim'			" easily manage git conflicts
-Plug 'mluders/comfy-line-numbers.nvim'		" easier relativenumber navigation
-" }}}
 call plug#end()
 " }}}
 
+" Options {{{
+" Neovim already defaults to: syntax on, filetype plugin indent on, hlsearch,
+" incsearch, autoindent, ruler, wildmenu, laststatus=2, encoding=utf-8, wrap,
+" foldenable. They are not repeated here.
+
+" Tabs {{{
+set tabstop=4           " show a tab as 4 columns
+set shiftwidth=4        " indent by 4 columns (>>, <<, auto-indent)
+set noexpandtab         " indent with real tabs, not spaces
+" }}}
+
+" Interface {{{
+set number              " show line numbers...
+set relativenumber      " ...relative to the cursor line
+set cursorline          " highlight the current line
+set showmatch           " briefly jump to the matching bracket
+set noshowmode          " the mode is already shown by lightline
+set showtabline=2       " always show the tab line
+set title               " set the terminal title to the file name
+set mouse=a             " enable the mouse everywhere
+set lazyredraw          " don't redraw while running macros
+set splitbelow          " open horizontal splits below
+set splitright          " open vertical splits to the right
+set linebreak           " wrap long lines at word boundaries
+set foldlevelstart=10   " open most folds when opening a file
+" }}}
+
+" Search {{{
+set ignorecase          " case-insensitive search...
+set smartcase           " ...unless the pattern contains an uppercase letter
+" }}}
+
+" Completion {{{
+set wildmode=longest,list,full
+set completeopt=longest,menuone,preview
+set complete+=kspell    " complete from the spell dictionary when spell is on
+set omnifunc=syntaxcomplete#Complete   " fallback for filetypes without an omnifunc
+set tags=../tags,tags
+set path+=.,../,include/,/usr/include/
+" }}}
+
+" Spell checking {{{
+set spelllang=en_us     " toggle spell checking with \o
+" }}}
+" }}}
+
 " Colors {{{
-
-" set color scheme to dogrun
-" this line will be modified if running in a TTY
-colorscheme tokyonight-moon
-
-" set proper colors
+" Limited terminals (Linux console, screen, PuTTY...) get a built-in
+" 16-color scheme; everything else gets true-color tokyonight.
 if $TERM =~ '^\(rxvt\|screen\|interix\|putty\|linux\)\(-.*\)\?$'
-  set notermguicolors
-  colorscheme koehler
-elseif (has("termguicolors"))
-  set termguicolors
+	set notermguicolors
+	colorscheme koehler
+else
+	set termguicolors
+	colorscheme tokyonight-moon   " variants: tokyonight-{night,storm,day,moon}
 endif
-
 " }}}
 
-" Plugin Options {{{
-" TODO: clean up
+" Mappings {{{
+" <leader> is \ (the default)
 
-" comfy-line-numbers.nvim
-lua require("comfy-line-numbers").setup()
+" General {{{
+" \o: toggle spell checking (o = orthography)
+nnoremap <leader>o <Cmd>setlocal spell!<CR>
 
-" git-conflict.nvim
-lua <<EOF
-require("git-conflict").setup({
-	default_mappings = true, -- enable buffer local mappings
-	default_commands = true, -- enable commands (:GitConflict*)
-	disable_diagnostics = false, -- disable the diagnostics in a buffer whilst it is conflicted
-	list_opener = 'copen', -- command or function to open the conflicts list
-	highlights = { -- They must have background color, otherwise the default color will be used
-		incoming = 'DiffAdd',
-		current = 'DiffText',
-	}
-})
-EOF
+" j/k move by screen line through wrapped text, but with a count (5j) they
+" move by real lines so the relative line numbers stay correct.
+nnoremap <expr> j v:count ? 'j' : 'gj'
+nnoremap <expr> k v:count ? 'k' : 'gk'
+xnoremap <expr> j v:count ? 'j' : 'gj'
+xnoremap <expr> k v:count ? 'k' : 'gk'
 
-" smear-cursor.nvim
-lua <<EOF
-require("smear_cursor").setup({
-	enabled = true,
-	smear_between_buffers = true,
-	smear_between_neighbor_lines = true,
-	scroll_buffer_space = true,
-	smear_insert_mode = true
-})
-EOF
-
-" jumpsigns.nvim
-lua require("jumpsigns").setup()
-
-" marks.nvim
-lua require("marks").setup()
-
-" which-key.nvim
-lua require("which-key").setup()
-
-" todo-comments.nvim
-lua require("todo-comments").setup()
-
-" Hardtime
-lua <<EOF
-require("hardtime").setup({
-	disable_mouse = false,
-	disabled_filetypes = {},
-	disabled_keys = {
-		-- re-enable arrow keys
-	   ["<Up>"] = false,
-	   ["<Down>"] = false,
-	   ["<Left>"] = false,
-	   ["<Right>"] = false,
-	},
-
-	-- either "block" or "hint"
-	restriction_mode = "hint"
-});
-EOF
-
-" EasyMotion options
-let g:EasyMotion_smartcase = 1		" v will match both v and V, but V will match V only
-let g:EasyMotion_startofline = 0	" keep cursor column when JK motion
-
-" Autoclose brackets & quotes
-" Do not add closing pair if already present in the same line
-lua <<EOF
-require("nvim-autopairs").setup({
-	enable_check_bracket_line = false
-});
-EOF
-
-" automatically close "<" {{{
-lua <<EOF
-local Rule = require('nvim-autopairs.rule')
-local npairs = require('nvim-autopairs')
-
-npairs.add_rules({
-	Rule("<", ">", {"php", "blade"})
-})
-EOF
+" CTRL+h/j/k/l: move between splits
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
 " }}}
 
-" auto center the current line when inserting enter inside curly brackets {{{
-lua <<EOF
-require("nvim-autopairs").get_rule("{"):replace_map_cr(function()
-	local res = '<c-g>u<CR><CMD>normal! ====<CR><up><end><CR>'
-	local line = vim.fn.winline()
-	local height = vim.api.nvim_win_get_height(0)
-	-- Check if current line is within [1/3, 2/3] of the screen height.
-	-- If not, center the current line.
-	if line < height / 3 or height * 2 / 3 < line then
-		-- Here, 'x' is a placeholder to make sure the indentation doesn't break.
-		res = res .. 'x<ESC>zzs'
-	end
-	return res
-end)
-EOF
+" Tabs {{{
+" Note: these replace CTRL+T (jump back in the tag stack) and
+" CTRL+X (decrement number) in normal mode.
+nnoremap <C-t> <Cmd>tabnew<CR>
+nnoremap <C-n> <Cmd>tabnext<CR>
+nnoremap <C-p> <Cmd>tabprevious<CR>
+nnoremap <C-x> <Cmd>tabclose<CR>
 " }}}
 
-" Gitsigns
-lua require("gitsigns").setup();
+" Clipboard {{{
+" Needs a clipboard tool (xclip/xsel, wl-clipboard, pbcopy or win32yank).
+" CTRL+C (visual): copy to the system clipboard and the primary selection
+xnoremap <C-c> "+ygv"*y
+" CTRL+V: paste from the system clipboard (replaces the selection in visual
+" mode). This takes over visual-block mode's key: use CTRL+Q for that instead.
+nnoremap <C-v> "+P
+xnoremap <C-v> "+P
+" }}}
 
-" Indent-rainbowline
-lua require("ibl").setup(require("indent-rainbowline").make_opts(opts));
+" Completion menu {{{
+" Enter accepts the selected item while the menu is open
+inoremap <expr> <CR> pumvisible() ? "\<C-y>" : "\<C-g>u\<CR>"
 
-" Tree Sitter
-lua <<EOF
-require("nvim-treesitter.config").setup({
-	auto_install = true,
-	ensure_installed = {"bash", "c", "cpp", "css", "dockerfile", "html", "javascript", "latex", "lua", "make", "markdown", "markdown_inline", "php", "scss", "vim", "zsh"},
+" CTRL+N: keyword completion with the first item highlighted
+inoremap <expr> <C-n> pumvisible() ? "\<C-n>" :
+	\ '<C-n><C-r>=pumvisible() ? "\<lt>Down>" : ""<CR>'
 
-	highlight = {
-		enable = true,
-		additional_vim_regex_highlighting = {"bash", "c", "cpp", "css", "dockerfile", "html", "javascript", "latex", "lua", "make", "markdown", "markdown_inline", "php", "scss", "vim", "zsh"},
-	},
+" ALT+,: omni-completion with the first item highlighted
+inoremap <expr> <M-,> pumvisible() ? '<C-n>' :
+	\ '<C-x><C-o><C-n><C-p><C-r>=pumvisible() ? "\<lt>Down>" : ""<CR>'
 
-	indent = {
-		enable = true
-	}
-});
-EOF
+" CTRL+Space: omni-completion, falling back to keyword completion when the
+" filetype has no omnifunc or omni-completion finds nothing.
+" (Some terminals send CTRL+Space as CTRL+@, so map that too.)
+function! s:OmniComplete() abort
+	if pumvisible() || &omnifunc ==# ''
+		return "\<C-n>"
+	endif
+	return "\<C-x>\<C-o>\<C-r>=pumvisible() ? \"\\<C-n>\\<C-p>\\<C-n>\" : \" \\<BS>\\<C-n>\"\<CR>"
+endfunction
+inoremap <expr> <C-Space> <SID>OmniComplete()
+inoremap <expr> <C-@> <SID>OmniComplete()
+" }}}
 
-" TS-Autotag
-lua <<EOF
-require("nvim-ts-autotag").setup({
-	opts = {
-		enable_close_on_slash = true
-	}
-});
-EOF
+" Plugins {{{
+" \l: toggle the file tree
+nnoremap <leader>l <Cmd>Neotree toggle<CR>
+" }}}
+" }}}
 
-" Markdown tables
-lua << EOF
-require('markdown-table-mode').setup({
-  filetype = {
-    '*.md',
-  },
-  options = {
-    insert = true, -- when typing "|"
-    insert_leave = true, -- when leaving insert
-    pad_separator_line = false, -- add space in separator line
-    alig_style = 'default', -- default, left, center, right
-  },
-})
-EOF
-
-" Run :Mtm automatically for markdown & vimwiki files
-" Since we installed vimwiki, markdown files are now vimwiki files.
-" If you don't want to use vimwiki, use the following instead:
-" autocmd FileType markdown ++once :Mtm
-autocmd FileType vimwiki ++once :Mtm
-
-" Lightline-delphinus
-let g:lightline_delphinus_use_powerline_glyphs = 1
-let g:lightline_delphinus_colorscheme = "nord_improved"
-
-" lightline_foobar options
-let g:lightline_foobar_bold = 1
-
-" enable vim dev-icons
-let g:webdevicons_enable = 1
-
-" Make cscope silent
-let g:cscope_silent = 1
-
-" lightline settings
-let g:lightline = {
-	\ 'colorscheme': 'tokyonight',
-	\ 'component': {
-	\		'lineinfo': ' %3l:%-2v',
-	\ },
-	\ 'component_function': {
-	\	 'gitbranch': 'FugitiveHead',
-	\	 'readonly': 'LightlineReadonly'
-	\ },
-	\ 'tab_component_function': {
-	\	 'tabnum': 'LightlineWebDevIcons',
-	\ },
-	\ 'separator': {
-	\	'right': '',
-	\	'left': ''
-	\ },
-	\ 'subseparator': {
-	\	'right': '',
-	\	'left': ''
-	\ },
-	\ 'component_type': {
-	\	'ale_error': 'error',
-	\	'ale_warning': 'warning',
-	\	'ale_ok': 'ok'
-	\ },
-	\ }
-
-" ALE settings
+" Plugin settings {{{
+" ALE {{{
+" Lint on save and when leaving insert mode (not while typing or on open),
+" and remove trailing whitespace and blank lines on save.
+" Problems open in a 5-line location list that closes once they're fixed.
 let g:ale_lint_on_text_changed = 'never'
 let g:ale_lint_on_enter = 0
+let g:ale_fix_on_save = 1
+let g:ale_fixers = {'*': ['remove_trailing_lines', 'trim_whitespace']}
 let g:ale_echo_msg_format = '[%linter%] %s [%severity%]'
 let g:ale_open_list = 1
-let g:ale_keep_list_window_open=0
-let g:ale_set_quickfix=0
 let g:ale_list_window_size = 5
-let g:ale_fixers = {
-  \ '*': ['remove_trailing_lines', 'trim_whitespace'],
-  \}
-let g:ale_fix_on_save = 1
+" }}}
 
-" Check filename (LightLine)
-function! LightlineFilename()
+" Lightline {{{
+let g:lightline = {
+	\ 'colorscheme': 'tokyonight',
+	\ 'component': {'lineinfo': ' %3l:%-2v'},
+	\ 'component_function': {
+	\	'filename': 'LightlineFilename',
+	\	'readonly': 'LightlineReadonly',
+	\ },
+	\ 'tab_component_function': {'tabnum': 'LightlineWebDevIcons'},
+	\ 'separator':    {'left': '', 'right': ''},
+	\ 'subseparator': {'left': '', 'right': ''},
+	\ }
+
+" File name, the full path for terminal buffers, or the list type for
+" quickfix/location list windows
+function! LightlineFilename() abort
 	if &buftype ==# 'terminal'
 		return expand('%:p')
-	elseif expand('%:t') !=# ''
-		return expand('%:t')
-	else
-		return '[No Name]'
+	elseif &buftype ==# 'quickfix'
+		return getwininfo(win_getid())[0].loclist ? '[Location List]' : '[Quickfix List]'
 	endif
+	return expand('%:t') !=# '' ? expand('%:t') : '[No Name]'
 endfunction
 
-" Get WebDevIcon (LightLine)
-function! LightlineWebDevIcons(n)
+" RO marker for read-only buffers
+function! LightlineReadonly() abort
+	return &readonly ? 'RO' : ''
+endfunction
+
+" File-type icon in place of the tab number
+function! LightlineWebDevIcons(n) abort
 	let l:bufnr = tabpagebuflist(a:n)[tabpagewinnr(a:n) - 1]
 	return WebDevIconsGetFileTypeSymbol(bufname(l:bufnr))
 endfunction
-
-" Show RO symbol if read-only
-function! LightlineReadonly()
- 	return &readonly ? 'RO' : ''
-endfunction
 " }}}
 
-" GUI Options {{{
-" Neovide-specific
-if exists("g:neovide")
-	" Change the font to whatever you prefer. h18 is the height in px
-	set guifont=Iosevka\ Nerd\ Font\ Mono:h18
+" Vimwiki & markdown tables {{{
+" Vimwiki treats every .md file as a wiki file, so turn on table mode for
+" vimwiki buffers. Without vimwiki, use "FileType markdown" instead.
+augroup vimrc
+	autocmd!
+	autocmd FileType vimwiki ++once Mtm
+augroup END
+" }}}
 
-	" Set this 2x your monitor's refresh rate so that animations feel smooth
-	let g:neovide_refresh_rate = 240
+" Lua plugins {{{
+lua << EOF
+-- Treesitter ----------------------------------------------------------------
+local parsers = {
+	"bash", "c", "cpp", "css", "dockerfile", "html", "javascript", "latex",
+	"lua", "make", "markdown", "markdown_inline", "php", "scss", "vim", "zsh",
+}
+require("nvim-treesitter").install(parsers)  -- skips parsers already installed
+
+-- Turn on treesitter highlighting and indentation for any filetype that has
+-- a parser installed.
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("vimrc_treesitter", { clear = true }),
+	callback = function(args)
+		if pcall(vim.treesitter.start, args.buf) then
+			vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end
+	end,
+})
+
+-- require("nvim-ts-autotag").setup({
+-- 	opts = { enable_close_on_slash = true },
+-- })
+
+-- Autopairs -----------------------------------------------------------------
+local npairs = require("nvim-autopairs")
+local Rule = require("nvim-autopairs.rule")
+
+npairs.setup({
+	enable_check_bracket_line = false,  -- add a closing bracket even if one already follows
+})
+
+-- Also pair < > in PHP and Blade files
+npairs.add_rules({ Rule("<", ">", { "php", "blade" }) })
+
+-- Enter between {}: open the block, and recenter the screen if the cursor
+-- is outside the middle third of the window.
+npairs.get_rule("{"):replace_map_cr(function()
+	local res = "<c-g>u<CR><CMD>normal! ====<CR><up><end><CR>"
+	local line = vim.fn.winline()
+	local height = vim.api.nvim_win_get_height(0)
+	if line < height / 3 or height * 2 / 3 < line then
+		-- "x" is a placeholder so the indentation isn't lost
+		res = res .. "x<ESC>zzs"
+	end
+	return res
+end)
+
+-- UI ------------------------------------------------------------------------
+require("gitsigns").setup()
+require("ibl").setup(require("indent-rainbowline").make_opts({}))
+require("todo-comments").setup()
+require("which-key").setup()
+require("marks").setup()
+require("jumpsigns").setup()
+require("comfy-line-numbers").setup()
+
+require("smear_cursor").setup({
+	smear_between_buffers = true,
+	smear_between_neighbor_lines = true,
+	scroll_buffer_space = true,
+	smear_insert_mode = true,
+})
+
+-- Tools ---------------------------------------------------------------------
+require("git-conflict").setup()                   -- adds :GitConflict* commands
+require("markdown-table-mode").setup({})
+
+require("hardtime").setup({
+	restriction_mode = "hint",  -- "hint" or "block"
+	disable_mouse = false,
+	disabled_keys = {           -- allow the arrow keys
+		["<Up>"] = false,
+		["<Down>"] = false,
+		["<Left>"] = false,
+		["<Right>"] = false,
+	},
+})
+EOF
+" }}}
+" }}}
+
+" GUI {{{
+if exists('g:neovide')
+	set guifont=Iosevka\ Nerd\ Font\ Mono:h18   " h18 = font height in px
+	let g:neovide_refresh_rate = 240             " about 2x your monitor's refresh rate
 endif
 " }}}
 
