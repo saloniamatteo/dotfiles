@@ -230,7 +230,7 @@ Plug 'TheGLander/indent-rainbowline.nvim'	" show colored indents
 Plug 'folke/todo-comments.nvim'             " color INFO, FIX, WARN, PERF, TEST (+ PASSED, FAILED), HACK, TODO, NOTE keywords
 Plug 'folke/which-key.nvim'					" show key combo suggestions like emacs
 Plug 'chentoast/marks.nvim'					" show where you set your marks
-Plug 'mawkler/hml.nvim'						" show H (highest), M (middle), L (lowest) instead of numbers
+Plug 'yochem/jumpsigns.nvim'				" show H (highest), M (middle), L (lowest) instead of numbers
 Plug 'sphamba/smear-cursor.nvim'			" better cursor animations
 " }}}
 
@@ -292,8 +292,8 @@ require("smear_cursor").setup({
 })
 EOF
 
-" hml.nvim
-lua require("hml").setup()
+" jumpsigns.nvim
+lua require("jumpsigns").setup()
 
 " marks.nvim
 lua require("marks").setup()
@@ -490,6 +490,17 @@ endfunction
 function! LightlineReadonly()
  	return &readonly ? 'RO' : ''
 endfunction
+" }}}
+
+" GUI Options {{{
+" Neovide-specific
+if exists("g:neovide")
+	" Change the font to whatever you prefer. h18 is the height in px
+	set guifont=Iosevka\ Nerd\ Font\ Mono:h18
+
+	" Set this 2x your monitor's refresh rate so that animations feel smooth
+	let g:neovide_refresh_rate = 240
+endif
 " }}}
 
 " DO NOT REMOVE THIS LINE
